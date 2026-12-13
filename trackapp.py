@@ -264,7 +264,8 @@ def seed_network():
         {"bus_id": "201-1", "route": "201", "stop_idx": 0, "base_kmph": 18.0, "curr_kmph": 14.5, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "201-2", "route": "201", "stop_idx": 1, "base_kmph": 18.5, "curr_kmph": 18.5, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK", "last_ts": now},
         {"bus_id": "206-1", "route": "206", "stop_idx": 2, "base_kmph": 18.5, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE", "last_ts": now},
-        {"bus_id": "214-1", "route": "214", "stop_idx": 2, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING", "last_ts": now},
+        {"bus_id": "214-1", "route": "214", "stop_idx": 11, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING", "last_ts": now},
+        {"bus_id": "214-2", "route": "214", "stop_idx": 8, "base_kmph": 17.5, "curr_kmph": 17.5, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "214A-1", "route": "214A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 16.5, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "215A-1", "route": "215A", "stop_idx": 1, "base_kmph": 19.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 85, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "230-1", "route": "230", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 18.0, "pings": 2, "rejected": 0, "trust": 81, "status": "VERIFIED_LIVE", "last_ts": now},
@@ -410,14 +411,17 @@ def nearest_stop_index(route_stops, km_pos):
     return best_i
 
 
-def find_direct_routes(routes, origin, dest):
+def find_bidirectional_routes(routes, origin, dest):
+    """Return matches for both forward (origin -> dest) and return (dest -> origin) directions."""
+    if origin == dest:
+        return []
     matches = []
     for code, rdata in routes.items():
         names = [s[0] for s in rdata["stops"]]
         if origin in names and dest in names:
             o_i, d_i = names.index(origin), names.index(dest)
-            if o_i < d_i:
-                matches.append((code, o_i, d_i))
+            direction = "Forward" if o_i < d_i else "Return"
+            matches.append((code, o_i, d_i, direction))
     return matches
 
 
@@ -435,11 +439,13 @@ def find_transfer_routes(routes, origin, dest):
             if dest not in n2:
                 continue
             d2_i = n2.index(dest)
-            for hub in set(n1[o1_i + 1 :]).intersection(n2[:d2_i]):
+            cands1 = n1[o1_i + 1 :] if o1_i < len(n1) - 1 else list(reversed(n1[:o1_i]))
+            cands2 = n2[:d2_i] if d2_i > 0 else list(reversed(n2[d2_i + 1 :]))
+            for hub in set(cands1).intersection(cands2):
                 h1_i = n1.index(hub)
                 h2_i = n2.index(hub)
-                km1 = d1["stops"][h1_i][1] - d1["stops"][o1_i][1]
-                km2 = d2["stops"][d2_i][1] - d2["stops"][h2_i][1]
+                km1 = abs(d1["stops"][h1_i][1] - d1["stops"][o1_i][1])
+                km2 = abs(d2["stops"][d2_i][1] - d2["stops"][h2_i][1])
                 transfers.append((r1, hub, r2, km1, km2))
     return transfers
 
@@ -478,9 +484,6 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
         bus["rejected"] += 1
         bus["trust"] = max(10, bus["trust"] - 5)
         return False, f"Rejected: Stationary speed ({speed_kmph:.1f} km/h)."
-    if stop_idx < bus["stop_idx"]:
-        bus["rejected"] += 1
-        return False, "Rejected: Stop is behind current bus position."
 
     bus["stop_idx"] = stop_idx
     bus["curr_kmph"] = speed_kmph
@@ -492,7 +495,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
 
 
 st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
-st.caption("Multi-Route Availability, Missed-Bus Follow-Up & Live Distance/Time ETA")
+st.caption("Bidirectional Corridor Search, Missed-Bus Follow-Up & Live Distance/Time ETA")
 
 all_stops = sorted({name for r in st.session_state.routes.values() for name, _ in r["stops"]})
 
@@ -510,26 +513,28 @@ with tab_search:
     dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Sector V") if "Sector V" in all_stops else 0)
     auto_tick = st.checkbox("Auto-refresh live clock every 10 seconds", value=False)
 
-    direct = find_direct_routes(st.session_state.routes, origin, dest)
-    active_routes_for_map = {code for code, _, _ in direct}
+    matches = find_bidirectional_routes(st.session_state.routes, origin, dest)
+    active_routes_for_map = {code for code, _, _, _ in matches}
 
-    if direct:
-        available_route_names = ", ".join(code for code, _, _ in direct)
-        st.success(f"**Available Bus Routes ({origin} -> {dest}):** {available_route_names}")
+    if matches:
+        route_summary = ", ".join(f"{code} ({direction})" for code, _, _, direction in matches)
+        st.success(f"**Available Bus Routes ({origin} -> {dest}):** {route_summary}")
 
         all_approaching = []
         by_route_approaching = {}
         by_route_passed = {}
 
-        for code, o_i, d_i in direct:
+        for code, o_i, d_i, direction in matches:
             rdata = st.session_state.routes[code]
             stops = rdata["stops"]
             origin_km = stops[o_i][1]
             dest_km = stops[d_i][1]
-            ride_km = dest_km - origin_km
+            ride_km = abs(dest_km - origin_km)
+            is_forward = o_i < d_i
 
-            by_route_approaching[code] = []
-            by_route_passed[code] = []
+            key = f"{code}_{direction}"
+            by_route_approaching[key] = []
+            by_route_passed[key] = []
 
             for b in [bus for bus in st.session_state.buses if bus["route"] == code]:
                 spd = effective_speed(b)
@@ -537,12 +542,21 @@ with tab_search:
                 near_stop = stops[nearest_stop_index(stops, pos_km)][0]
                 ride_eta = 999.0 if spd <= 1.0 else (ride_km / spd) * 60.0
 
-                if pos_km <= origin_km + 0.05:
+                if is_forward:
+                    approaching = pos_km <= origin_km + 0.05
                     dist_to_pickup = max(0.0, origin_km - pos_km)
+                    past_km = max(0.0, pos_km - origin_km)
+                else:
+                    approaching = pos_km >= origin_km - 0.05
+                    dist_to_pickup = max(0.0, pos_km - origin_km)
+                    past_km = max(0.0, origin_km - pos_km)
+
+                if approaching:
                     eta_to_pickup = 999.0 if spd <= 1.0 else (dist_to_pickup / spd) * 60.0
                     entry = {
                         "bus_id": b["bus_id"],
                         "route": code,
+                        "direction": direction,
                         "near_stop": near_stop,
                         "dist_km": dist_to_pickup,
                         "eta_min": eta_to_pickup,
@@ -553,16 +567,17 @@ with tab_search:
                         "status": human_status(b["status"]),
                     }
                     all_approaching.append(entry)
-                    by_route_approaching[code].append(entry)
+                    by_route_approaching[key].append(entry)
                 else:
-                    by_route_passed[code].append({
+                    by_route_passed[key].append({
                         "bus_id": b["bus_id"],
                         "route": code,
+                        "direction": direction,
                         "near_stop": near_stop,
-                        "past_km": pos_km - origin_km,
+                        "past_km": past_km,
                     })
 
-            by_route_approaching[code].sort(key=lambda x: x["eta_min"])
+            by_route_approaching[key].sort(key=lambda x: x["eta_min"])
 
         all_approaching.sort(key=lambda x: x["eta_min"])
 
@@ -574,34 +589,35 @@ with tab_search:
             m3.metric("Drop Ride Time", f"{first_bus['ride_eta']:.1f} min", f"{first_bus['ride_km']:.1f} km to {dest}")
 
         st.subheader(f"Availability by Route ({origin} -> {dest})")
-        for code, o_i, d_i in direct:
+        for code, o_i, d_i, direction in matches:
             rdata = st.session_state.routes[code]
-            app_list = by_route_approaching[code]
-            passed_list = by_route_passed[code]
+            key = f"{code}_{direction}"
+            app_list = by_route_approaching[key]
+            passed_list = by_route_passed[key]
 
-            st.markdown(f"### Route {code} — {rdata['label']}")
+            st.markdown(f"### Route {code} [{direction}] — {rdata['label']}")
             if app_list:
                 for idx_b, item in enumerate(app_list):
                     tag = "Next Bus" if idx_b == 0 else "Following Bus (if you miss the earlier one)"
                     st.write(
-                        f"- **{tag}: Bus {item['bus_id']}** (Route **{code}**) | Near **{item['near_stop']}** | "
+                        f"- **{tag}: Bus {item['bus_id']}** (Route **{code}**, {direction}) | Near **{item['near_stop']}** | "
                         f"**`{item['dist_km']:.1f} km`** & **`{item['eta_min']:.1f} min`** away from {origin} | "
                         f"Trip to {dest}: `{item['ride_eta']:.1f} min` (`{item['ride_km']:.1f} km`)"
                     )
             else:
-                st.warning(f"No {code} bus currently behind {origin}.")
+                st.warning(f"No {code} ({direction}) bus currently approaching {origin}.")
 
             if passed_list:
                 for p in passed_list:
                     st.caption(
-                        f"Already passed {origin}: Bus {p['bus_id']} is near {p['near_stop']} "
+                        f"Already passed {origin} on {p['direction']} run: Bus {p['bus_id']} is near {p['near_stop']} "
                         f"(`{p['past_km']:.1f} km` past {origin})."
                     )
 
         if len(all_approaching) >= 2:
             st.info(
                 f"**If you miss {all_approaching[0]['bus_id']}:** Next available bus is "
-                f"**{all_approaching[1]['bus_id']}** (Route **{all_approaching[1]['route']}**), "
+                f"**{all_approaching[1]['bus_id']}** (Route **{all_approaching[1]['route']}**, {all_approaching[1]['direction']}), "
                 f"**`{all_approaching[1]['dist_km']:.1f} km`** and **`{all_approaching[1]['eta_min']:.1f} min`** away from {origin}."
             )
     else:
