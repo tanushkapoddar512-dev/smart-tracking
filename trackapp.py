@@ -566,4 +566,56 @@ with tab_crowd:
                 }
                 st.session_state.buses.append({
                     "bus_id": f"{new_code}-1",
-                    "route
+                    "route": new_code,
+                    "stop_idx": 0,
+                    "base_kmph": 18.0,
+                    "curr_kmph": 18.0,
+                    "pings": 0,
+                    "rejected": 0,
+                    "trust": 52,
+                    "status": "HISTORICAL_FALLBACK",
+                })
+            st.session_state.routes[new_code]["stops"].append((new_stop, float(new_dist)))
+            st.session_state.routes[new_code]["stops"].sort(key=lambda item: item[1])
+            st.success(f"Added '{new_stop}' ({new_dist:.1f} km) to Route {new_code}.")
+            st.rerun()
+        else:
+            st.error("Please enter both a route code and a stop name.")
+
+    st.divider()
+    st.subheader("Export or Upload Routes CSV")
+    st.download_button(
+        label="Download Current Routes as CSV",
+        data=routes_to_csv(st.session_state.routes),
+        file_name="kolkata_routes.csv",
+        mime="text/csv",
+    )
+    uploaded_csv = st.file_uploader("Upload CSV (columns: route_code, stop_name, distance_km)", type=["csv"])
+    if uploaded_csv is not None and st.button("Load Uploaded CSV"):
+        ok, msg = import_routes_from_csv(pd.read_csv(uploaded_csv))
+        (st.success if ok else st.error)(msg)
+        if ok:
+            st.rerun()
+
+with tab_fleet:
+    col_a, col_b, col_c = st.columns(3)
+    if col_a.button("Advance Buses 1 Stop"):
+        for b in st.session_state.buses:
+            max_idx = len(st.session_state.routes[b["route"]]["stops"]) - 1
+            if b["stop_idx"] < max_idx:
+                b["stop_idx"] += 1
+        st.success("Advanced eligible buses by 1 stop.")
+
+    if col_b.button("Simulate 0 Active Riders"):
+        for b in st.session_state.buses:
+            b["pings"] = 0
+            b["curr_kmph"] = b["base_kmph"]
+            b["trust"] = 52
+            b["status"] = "HISTORICAL_FALLBACK"
+        st.warning("Zero-rider fallback mode enabled.")
+
+    if col_c.button("Reset to Seed Data"):
+        st.session_state.routes, st.session_state.buses = seed_network()
+        st.success("Reset routes and buses.")
+
+    st.dataframe(st.session_state.buses, use_container_width=True)
