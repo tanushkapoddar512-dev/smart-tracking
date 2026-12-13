@@ -470,10 +470,22 @@ def find_transfer_routes(routes, origin, dest):
     return transfers
 
 
-def bus_map_df(routes, buses, coords, route_filter=None, now_ts=None, sim_speed=1.0):
+def corridor_map_df(routes, buses, coords, origin, dest, route_filter=None, now_ts=None, sim_speed=1.0):
     if now_ts is None:
         now_ts = time.time()
     rows = []
+
+    for label, stop_name in [(f"Pickup: {origin}", origin), (f"Drop: {dest}", dest)]:
+        lat, lon = coords.get(stop_name, (22.5839, 88.4234))
+        rows.append({
+            "entity": label,
+            "route": "Corridor Endpoint",
+            "near_stop": stop_name,
+            "pos_km": None,
+            "lat": round(lat, 5),
+            "lon": round(lon, 5),
+        })
+
     for b in buses:
         if route_filter and b["route"] not in route_filter:
             continue
@@ -483,13 +495,14 @@ def bus_map_df(routes, buses, coords, route_filter=None, now_ts=None, sim_speed=
         stop_name = stops[near_i][0]
         lat, lon = interpolated_lat_lon(stops, pos_km, coords)
         rows.append({
-            "bus_id": b["bus_id"],
+            "entity": f"Bus {b['bus_id']}",
             "route": b["route"],
             "near_stop": stop_name,
             "pos_km": round(pos_km, 2),
             "lat": round(lat, 5),
             "lon": round(lon, 5),
         })
+
     return pd.DataFrame(rows)
 
 
@@ -516,7 +529,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
 
 
 st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
-st.caption("Continuous Map Position, Bidirectional Search & Missed-Bus Follow-Up")
+st.caption("Search-Aligned Corridor View, Bidirectional Search & Missed-Bus Follow-Up")
 
 all_stops = sorted({name for r in st.session_state.routes.values() for name, _ in r["stops"]})
 
@@ -531,9 +544,12 @@ with tab_search:
     now_ts = time.time()
     c1, c2, c3 = st.columns([2, 2, 1])
     origin = c1.selectbox("Pickup Location (Origin)", all_stops, index=all_stops.index("Ananya") if "Ananya" in all_stops else 0)
-    dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Sector V") if "Sector V" in all_stops else 0)
+    dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Dunlop") if "Dunlop" in all_stops else 0)
     sim_speed = float(c3.selectbox("Demo Speed", [1, 10, 30], index=2, format_func=lambda x: f"{x}x"))
-    auto_tick = st.checkbox("Auto-refresh live clock every 20 seconds", value=False)
+
+    opt_col1, opt_col2 = st.columns(2)
+    auto_tick = opt_col1.checkbox("Auto-refresh live clock every 20 seconds", value=False)
+    view_live_map = opt_col2.checkbox("View live", value=False)
 
     matches = find_bidirectional_routes(st.session_state.routes, origin, dest)
     active_routes_for_map = {code for code, _, _, _ in matches}
@@ -656,18 +672,21 @@ with tab_search:
         else:
             st.info(f"No direct or 1-transfer path found for {origin} -> {dest}. Use 'Crowd-Add / CSV' to add it live.")
 
-    st.subheader("Bus Positions Map (Interpolated Live Coordinates)")
-    map_df = bus_map_df(
-        st.session_state.routes,
-        st.session_state.buses,
-        stop_coords,
-        route_filter=active_routes_for_map if active_routes_for_map else None,
-        now_ts=now_ts,
-        sim_speed=sim_speed,
-    )
-    if not map_df.empty:
-        st.map(map_df, latitude="lat", longitude="lon", size=120)
-        st.dataframe(map_df[["bus_id", "route", "near_stop", "pos_km", "lat", "lon"]], use_container_width=True)
+    if view_live_map:
+        st.subheader(f"Live Corridor Map ({origin} -> {dest})")
+        map_df = corridor_map_df(
+            st.session_state.routes,
+            st.session_state.buses,
+            stop_coords,
+            origin=origin,
+            dest=dest,
+            route_filter=active_routes_for_map if active_routes_for_map else None,
+            now_ts=now_ts,
+            sim_speed=sim_speed,
+        )
+        if not map_df.empty:
+            st.map(map_df, latitude="lat", longitude="lon", size=120)
+            st.dataframe(map_df[["entity", "route", "near_stop", "pos_km", "lat", "lon"]], use_container_width=True)
 
     if auto_tick:
         time.sleep(20)
