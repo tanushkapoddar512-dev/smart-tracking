@@ -1,3 +1,4 @@
+import time
 import pandas as pd
 import streamlit as st
 
@@ -12,7 +13,6 @@ ANCHOR_COORDS = {
     "Dunlop": (22.6538, 88.3786),
     "Bonhooghly": (22.6546, 88.3712),
     "Sinthee": (22.6345, 88.3775),
-    "Sinthee More": (22.6345, 88.3775),
     "Chiriamore": (22.6168, 88.3742),
     "Tala Post Office": (22.6098, 88.3728),
     "Shyambazar": (22.6014, 88.3702),
@@ -50,6 +50,7 @@ ANCHOR_COORDS = {
 
 
 def seed_network():
+    now = time.time()
     routes = {
         "32A": {
             "label": "Dakshineswar - Dunlop - Sinthee - Shyambazar - Ultadanga - Sector V",
@@ -257,22 +258,21 @@ def seed_network():
         },
     }
 
-    # Multiple buses per route at early & mid stops so approaching buses appear for pickup searches
     buses = [
-        {"bus_id": "32A-1", "route": "32A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 15.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
-        {"bus_id": "32A-2", "route": "32A", "stop_idx": 8, "base_kmph": 18.0, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE"},
-        {"bus_id": "201-1", "route": "201", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 14.5, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
-        {"bus_id": "201-2", "route": "201", "stop_idx": 5, "base_kmph": 18.5, "curr_kmph": 18.5, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK"},
-        {"bus_id": "206-1", "route": "206", "stop_idx": 2, "base_kmph": 18.5, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
-        {"bus_id": "214-1", "route": "214", "stop_idx": 2, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING"},
-        {"bus_id": "214A-1", "route": "214A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 16.5, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE"},
-        {"bus_id": "215A-1", "route": "215A", "stop_idx": 1, "base_kmph": 19.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 85, "status": "VERIFIED_LIVE"},
-        {"bus_id": "230-1", "route": "230", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 18.0, "pings": 2, "rejected": 0, "trust": 81, "status": "VERIFIED_LIVE"},
-        {"bus_id": "234-1", "route": "234", "stop_idx": 1, "base_kmph": 18.5, "curr_kmph": 19.5, "pings": 2, "rejected": 0, "trust": 83, "status": "VERIFIED_LIVE"},
-        {"bus_id": "260-1", "route": "260", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING"},
-        {"bus_id": "ND-1", "route": "Nagerbazar-Dankuni", "stop_idx": 0, "base_kmph": 22.0, "curr_kmph": 23.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
-        {"bus_id": "KB16-1", "route": "KB16", "stop_idx": 2, "base_kmph": 19.5, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
-        {"bus_id": "KB22-1", "route": "KB22", "stop_idx": 2, "base_kmph": 19.0, "curr_kmph": 20.5, "pings": 2, "rejected": 0, "trust": 87, "status": "VERIFIED_LIVE"},
+        {"bus_id": "32A-1", "route": "32A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 15.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "32A-2", "route": "32A", "stop_idx": 8, "base_kmph": 18.0, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "201-1", "route": "201", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 14.5, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "201-2", "route": "201", "stop_idx": 5, "base_kmph": 18.5, "curr_kmph": 18.5, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK", "last_ts": now},
+        {"bus_id": "206-1", "route": "206", "stop_idx": 2, "base_kmph": 18.5, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "214-1", "route": "214", "stop_idx": 2, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING", "last_ts": now},
+        {"bus_id": "214A-1", "route": "214A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 16.5, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "215A-1", "route": "215A", "stop_idx": 1, "base_kmph": 19.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 85, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "230-1", "route": "230", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 18.0, "pings": 2, "rejected": 0, "trust": 81, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "234-1", "route": "234", "stop_idx": 1, "base_kmph": 18.5, "curr_kmph": 19.5, "pings": 2, "rejected": 0, "trust": 83, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "260-1", "route": "260", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING", "last_ts": now},
+        {"bus_id": "ND-1", "route": "Nagerbazar-Dankuni", "stop_idx": 0, "base_kmph": 22.0, "curr_kmph": 23.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "KB16-1", "route": "KB16", "stop_idx": 2, "base_kmph": 19.5, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "KB22-1", "route": "KB22", "stop_idx": 2, "base_kmph": 19.0, "curr_kmph": 20.5, "pings": 2, "rejected": 0, "trust": 87, "status": "VERIFIED_LIVE", "last_ts": now},
     ]
     return routes, buses
 
@@ -347,6 +347,7 @@ def import_routes_from_csv(df):
     for code in imported:
         imported[code]["stops"].sort(key=lambda item: item[1])
 
+    now = time.time()
     st.session_state.routes = imported
     st.session_state.buses = [
         {
@@ -359,6 +360,7 @@ def import_routes_from_csv(df):
             "rejected": 0,
             "trust": 52,
             "status": "HISTORICAL_FALLBACK",
+            "last_ts": now,
         }
         for code in imported
     ]
@@ -377,13 +379,36 @@ def effective_speed(bus):
     return bus["curr_kmph"]
 
 
-def segment_minutes(route_stops, from_idx, to_idx, speed_kmph):
-    if from_idx > to_idx:
+def current_km_along_route(route_stops, bus, now_ts=None):
+    if now_ts is None:
+        now_ts = time.time()
+    max_km = route_stops[-1][1]
+    safe_idx = min(max(0, bus["stop_idx"]), len(route_stops) - 1)
+    base_km = route_stops[safe_idx][1]
+    elapsed_hours = max(0.0, (now_ts - bus.get("last_ts", now_ts)) / 3600.0)
+    spd = max(1.0, effective_speed(bus))
+    return min(max_km, base_km + elapsed_hours * spd)
+
+
+def nearest_stop_index(route_stops, km_pos):
+    best_i = 0
+    best_diff = abs(route_stops[0][1] - km_pos)
+    for i, (_, dist_km) in enumerate(route_stops):
+        diff = abs(dist_km - km_pos)
+        if diff <= best_diff:
+            best_diff = diff
+            best_i = i
+    return best_i
+
+
+def live_eta_minutes(route_stops, bus, target_idx, now_ts=None):
+    pos_km = current_km_along_route(route_stops, bus, now_ts)
+    target_km = route_stops[target_idx][1]
+    if pos_km > target_km + 0.05:
         return None
-    if from_idx == to_idx:
-        return 0.5
-    dist = abs(route_stops[to_idx][1] - route_stops[from_idx][1])
-    return 999.0 if speed_kmph <= 1.0 else (dist / speed_kmph) * 60.0
+    remaining_km = max(0.0, target_km - pos_km)
+    spd = effective_speed(bus)
+    return 999.0 if spd <= 1.0 else (remaining_km / spd) * 60.0
 
 
 def find_direct_routes(routes, origin, dest):
@@ -420,14 +445,17 @@ def find_transfer_routes(routes, origin, dest):
     return transfers
 
 
-def bus_map_df(routes, buses, coords, route_filter=None):
+def bus_map_df(routes, buses, coords, route_filter=None, now_ts=None):
+    if now_ts is None:
+        now_ts = time.time()
     rows = []
     for b in buses:
         if route_filter and b["route"] not in route_filter:
             continue
         stops = routes[b["route"]]["stops"]
-        safe_idx = min(b["stop_idx"], len(stops) - 1)
-        stop_name = stops[safe_idx][0]
+        pos_km = current_km_along_route(stops, b, now_ts)
+        near_i = nearest_stop_index(stops, pos_km)
+        stop_name = stops[near_i][0]
         lat, lon = coords.get(stop_name, (22.5839, 88.4234))
         rows.append({
             "bus_id": b["bus_id"],
@@ -457,6 +485,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
 
     bus["stop_idx"] = stop_idx
     bus["curr_kmph"] = speed_kmph
+    bus["last_ts"] = time.time()
     bus["pings"] += 1
     bus["trust"] = min(99, bus["trust"] + 10)
     bus["status"] = "VERIFIED_LIVE" if bus["pings"] >= 2 else "UNVERIFIED_PING"
@@ -464,7 +493,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
 
 
 st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
-st.caption("Pickup ETA, Available Buses, Multi-Corridor Search & Simulated Map")
+st.caption("Real-Time Continuous ETA, Available Buses, Multi-Corridor Search & Simulated Map")
 
 all_stops = sorted({name for r in st.session_state.routes.values() for name, _ in r["stops"]})
 
@@ -476,9 +505,11 @@ tab_search, tab_ping, tab_crowd, tab_fleet = st.tabs([
 ])
 
 with tab_search:
+    now_ts = time.time()
     c1, c2 = st.columns(2)
     origin = c1.selectbox("Pickup Location (Origin)", all_stops, index=all_stops.index("Sinthee") if "Sinthee" in all_stops else 0)
     dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Techno More") if "Techno More" in all_stops else 0)
+    auto_tick = st.checkbox("Auto-refresh live clock every 10 seconds", value=False)
 
     direct = find_direct_routes(st.session_state.routes, origin, dest)
     active_routes_for_map = {code for code, _, _ in direct}
@@ -491,21 +522,24 @@ with tab_search:
         for code, o_i, d_i in direct:
             rdata = st.session_state.routes[code]
             stops = rdata["stops"]
-            ride_km = stops[d_i][1] - stops[o_i][1]
+            origin_km = stops[o_i][1]
+            dest_km = stops[d_i][1]
+            ride_km = dest_km - origin_km
 
             for b in [bus for bus in st.session_state.buses if bus["route"] == code]:
                 spd = effective_speed(b)
-                near_stop = stops[min(b["stop_idx"], len(stops) - 1)][0]
-                pickup_eta = segment_minutes(stops, b["stop_idx"], o_i, spd)
-                ride_eta = segment_minutes(stops, o_i, d_i, spd)
+                pos_km = current_km_along_route(stops, b, now_ts)
+                near_stop = stops[nearest_stop_index(stops, pos_km)][0]
+                pickup_eta = live_eta_minutes(stops, b, o_i, now_ts)
+                ride_eta = 999.0 if spd <= 1.0 else (ride_km / spd) * 60.0
 
                 if pickup_eta is not None:
-                    stops_away = o_i - b["stop_idx"]
+                    rem_km = max(0.0, origin_km - pos_km)
                     approaching_buses.append({
                         "bus_id": b["bus_id"],
                         "route": code,
                         "near_stop": near_stop,
-                        "stops_away": stops_away,
+                        "rem_km": rem_km,
                         "pickup_eta": pickup_eta,
                         "ride_eta": ride_eta,
                         "ride_km": ride_km,
@@ -517,27 +551,22 @@ with tab_search:
                     passed_buses.append((b["bus_id"], code, near_stop))
 
         approaching_buses.sort(key=lambda item: item["pickup_eta"])
-
         st.success(f"**Available Bus Routes ({origin} -> {dest}):** {available_route_names}")
 
         if approaching_buses:
             next_bus = approaching_buses[0]
             m1, m2, m3 = st.columns(3)
             m1.metric("Next Bus Arriving", f"{next_bus['bus_id']} (Route {next_bus['route']})")
-            m2.metric("Away From Pickup", f"{next_bus['pickup_eta']:.1f} min", f"{next_bus['stops_away']} stops away")
+            m2.metric("Away From Pickup", f"{next_bus['pickup_eta']:.1f} min", f"{next_bus['rem_km']:.1f} km away")
             m3.metric("Travel Time to Drop", f"{next_bus['ride_eta']:.1f} min", f"{next_bus['ride_km']:.1f} km")
 
             st.subheader(f"Buses Approaching {origin}")
             for item in approaching_buses:
-                away_text = (
-                    "At your pickup stop now"
-                    if item["stops_away"] == 0
-                    else f"**{item['pickup_eta']:.1f} min away** ({item['stops_away']} stops before {origin})"
-                )
                 st.write(
                     f"- **Bus {item['bus_id']}** (Route **{item['route']}**) — Currently near **{item['near_stop']}** | "
-                    f"{away_text} | Ride to {dest}: `{item['ride_eta']:.1f} min` | "
-                    f"Speed: `{item['speed']:.1f} km/h` | Trust: `{item['trust']}%` (`{item['status']}`)"
+                    f"**{item['pickup_eta']:.1f} min away** (`{item['rem_km']:.1f} km` from {origin}) | "
+                    f"Ride to {dest}: `{item['ride_eta']:.1f} min` | Speed: `{item['speed']:.1f} km/h` | "
+                    f"Trust: `{item['trust']}%` (`{item['status']}`)"
                 )
         else:
             st.warning(f"No buses are currently behind {origin}. Use 'Fleet & Fallback -> Reset to Seed Data' to reposition buses.")
@@ -565,10 +594,15 @@ with tab_search:
         st.session_state.buses,
         stop_coords,
         route_filter=active_routes_for_map if active_routes_for_map else None,
+        now_ts=now_ts,
     )
     if not map_df.empty:
         st.map(map_df, latitude="lat", longitude="lon", size=120)
         st.dataframe(map_df[["bus_id", "route", "near_stop", "lat", "lon"]], use_container_width=True)
+
+    if auto_tick:
+        time.sleep(10)
+        st.rerun()
 
 with tab_ping:
     bus_ids = [b["bus_id"] for b in st.session_state.buses]
@@ -620,6 +654,7 @@ with tab_crowd:
                     "rejected": 0,
                     "trust": 52,
                     "status": "HISTORICAL_FALLBACK",
+                    "last_ts": time.time(),
                 })
             st.session_state.routes[new_code]["stops"].append((new_stop, float(new_dist)))
             st.session_state.routes[new_code]["stops"].sort(key=lambda item: item[1])
@@ -646,10 +681,12 @@ with tab_crowd:
 with tab_fleet:
     col_a, col_b, col_c = st.columns(3)
     if col_a.button("Advance Buses 1 Stop"):
+        now_adv = time.time()
         for b in st.session_state.buses:
             max_idx = len(st.session_state.routes[b["route"]]["stops"]) - 1
             if b["stop_idx"] < max_idx:
                 b["stop_idx"] += 1
+                b["last_ts"] = now_adv
         st.success("Advanced eligible buses by 1 stop.")
 
     if col_b.button("Simulate 0 Active Riders"):
