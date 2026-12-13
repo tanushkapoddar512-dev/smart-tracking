@@ -86,7 +86,7 @@ def seed_network():
                 ("Belghoria", 2.6),
                 ("Dunlop", 5.0),
                 ("Bonhooghly", 5.8),
-                ("Sinthee More", 8.2),
+                ("Sinthee", 8.2),
                 ("Chiriamore", 9.8),
                 ("Shyambazar", 11.8),
                 ("Khanna", 12.8),
@@ -109,19 +109,19 @@ def seed_network():
                 ("Khanna", 16.3),
                 ("Shyambazar", 17.3),
                 ("Chiriamore", 19.3),
-                ("Sinthee More", 20.9),
+                ("Sinthee", 20.9),
                 ("Dunlop", 24.0),
             ],
         },
         "214": {
-            "label": "Sajirhat - Kamarhati - Dunlop - Sinthee More - Shyambazar - Esplanade - Babughat",
+            "label": "Sajirhat - Kamarhati - Dunlop - Sinthee - Shyambazar - Esplanade - Babughat",
             "stops": [
                 ("Sajirhat", 0.0),
                 ("Kamarhati", 6.5),
                 ("Dunlop", 9.8),
                 ("Bonhooghly", 10.6),
                 ("Tobin Road", 12.4),
-                ("Sinthee More", 13.1),
+                ("Sinthee", 13.1),
                 ("Chiriamore", 14.7),
                 ("Shyambazar", 16.7),
                 ("Sovabazar", 18.0),
@@ -131,14 +131,14 @@ def seed_network():
             ],
         },
         "214A": {
-            "label": "Sodepur - Kamarhati - Dunlop - Sinthee More - Shyambazar - Esplanade",
+            "label": "Sodepur - Kamarhati - Dunlop - Sinthee - Shyambazar - Esplanade",
             "stops": [
                 ("Sodepur", 0.0),
                 ("Kamarhati", 3.4),
                 ("Dunlop", 6.7),
                 ("Bonhooghly", 7.5),
                 ("Tobin Road", 9.3),
-                ("Sinthee More", 10.0),
+                ("Sinthee", 10.0),
                 ("Chiriamore", 11.6),
                 ("Shyambazar", 13.6),
                 ("Maniktala", 15.2),
@@ -160,13 +160,13 @@ def seed_network():
             ],
         },
         "230": {
-            "label": "Kamarhati - Dunlop - Sinthee More - Shyambazar - Sealdah - Rabindra Sadan - Alipore Zoo",
+            "label": "Kamarhati - Dunlop - Sinthee - Shyambazar - Sealdah - Rabindra Sadan - Alipore Zoo",
             "stops": [
                 ("Kamarhati", 0.0),
                 ("Dunlop", 3.3),
                 ("Bonhooghly", 4.1),
                 ("Tobin Road", 5.9),
-                ("Sinthee More", 6.6),
+                ("Sinthee", 6.6),
                 ("Chiriamore", 8.2),
                 ("Shyambazar", 10.2),
                 ("Khanna", 11.2),
@@ -177,13 +177,13 @@ def seed_network():
             ],
         },
         "234": {
-            "label": "Belghoria - Dunlop - Sinthee More - Shyambazar - Sealdah - Gariahat - Golf Green",
+            "label": "Belghoria - Dunlop - Sinthee - Shyambazar - Sealdah - Gariahat - Golf Green",
             "stops": [
                 ("Belghoria", 0.0),
                 ("Dunlop", 2.4),
                 ("Bonhooghly", 3.2),
                 ("Tobin Road", 5.0),
-                ("Sinthee More", 5.7),
+                ("Sinthee", 5.7),
                 ("Chiriamore", 7.3),
                 ("Shyambazar", 9.3),
                 ("Khanna", 10.3),
@@ -195,13 +195,13 @@ def seed_network():
             ],
         },
         "260": {
-            "label": "Alambazar - Dunlop - Sinthee More - Shyambazar - Khanna - Sealdah - Esplanade",
+            "label": "Alambazar - Dunlop - Sinthee - Shyambazar - Khanna - Sealdah - Esplanade",
             "stops": [
                 ("Alambazar", 0.0),
                 ("Dunlop", 1.8),
                 ("Bonhooghly", 2.6),
                 ("Tobin Road", 4.4),
-                ("Sinthee More", 5.1),
+                ("Sinthee", 5.1),
                 ("Chiriamore", 6.7),
                 ("Shyambazar", 8.7),
                 ("Khanna", 9.7),
@@ -257,20 +257,22 @@ def seed_network():
         },
     }
 
+    # Multiple buses per route at early & mid stops so approaching buses appear for pickup searches
     buses = [
-        {"bus_id": "32A-1", "route": "32A", "stop_idx": 6, "base_kmph": 17.5, "curr_kmph": 13.0, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
-        {"bus_id": "32A-2", "route": "32A", "stop_idx": 16, "base_kmph": 18.0, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE"},
-        {"bus_id": "201-1", "route": "201", "stop_idx": 4, "base_kmph": 18.0, "curr_kmph": 11.0, "pings": 1, "rejected": 0, "trust": 56, "status": "UNVERIFIED_PING"},
-        {"bus_id": "206-1", "route": "206", "stop_idx": 3, "base_kmph": 18.5, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
-        {"bus_id": "214-1", "route": "214", "stop_idx": 4, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK"},
-        {"bus_id": "214A-1", "route": "214A", "stop_idx": 3, "base_kmph": 17.5, "curr_kmph": 16.5, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE"},
-        {"bus_id": "215A-1", "route": "215A", "stop_idx": 3, "base_kmph": 19.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 85, "status": "VERIFIED_LIVE"},
-        {"bus_id": "230-1", "route": "230", "stop_idx": 3, "base_kmph": 18.0, "curr_kmph": 18.0, "pings": 2, "rejected": 0, "trust": 81, "status": "VERIFIED_LIVE"},
-        {"bus_id": "234-1", "route": "234", "stop_idx": 3, "base_kmph": 18.5, "curr_kmph": 19.5, "pings": 2, "rejected": 0, "trust": 83, "status": "VERIFIED_LIVE"},
-        {"bus_id": "260-1", "route": "260", "stop_idx": 2, "base_kmph": 17.5, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING"},
-        {"bus_id": "ND-1", "route": "Nagerbazar-Dankuni", "stop_idx": 1, "base_kmph": 22.0, "curr_kmph": 23.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
-        {"bus_id": "KB16-1", "route": "KB16", "stop_idx": 4, "base_kmph": 19.5, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
-        {"bus_id": "KB22-1", "route": "KB22", "stop_idx": 3, "base_kmph": 19.0, "curr_kmph": 20.5, "pings": 2, "rejected": 0, "trust": 87, "status": "VERIFIED_LIVE"},
+        {"bus_id": "32A-1", "route": "32A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 15.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
+        {"bus_id": "32A-2", "route": "32A", "stop_idx": 8, "base_kmph": 18.0, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE"},
+        {"bus_id": "201-1", "route": "201", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 14.5, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
+        {"bus_id": "201-2", "route": "201", "stop_idx": 5, "base_kmph": 18.5, "curr_kmph": 18.5, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK"},
+        {"bus_id": "206-1", "route": "206", "stop_idx": 2, "base_kmph": 18.5, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
+        {"bus_id": "214-1", "route": "214", "stop_idx": 2, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING"},
+        {"bus_id": "214A-1", "route": "214A", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 16.5, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE"},
+        {"bus_id": "215A-1", "route": "215A", "stop_idx": 1, "base_kmph": 19.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 85, "status": "VERIFIED_LIVE"},
+        {"bus_id": "230-1", "route": "230", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 18.0, "pings": 2, "rejected": 0, "trust": 81, "status": "VERIFIED_LIVE"},
+        {"bus_id": "234-1", "route": "234", "stop_idx": 1, "base_kmph": 18.5, "curr_kmph": 19.5, "pings": 2, "rejected": 0, "trust": 83, "status": "VERIFIED_LIVE"},
+        {"bus_id": "260-1", "route": "260", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING"},
+        {"bus_id": "ND-1", "route": "Nagerbazar-Dankuni", "stop_idx": 0, "base_kmph": 22.0, "curr_kmph": 23.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
+        {"bus_id": "KB16-1", "route": "KB16", "stop_idx": 2, "base_kmph": 19.5, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
+        {"bus_id": "KB22-1", "route": "KB22", "stop_idx": 2, "base_kmph": 19.0, "curr_kmph": 20.5, "pings": 2, "rejected": 0, "trust": 87, "status": "VERIFIED_LIVE"},
     ]
     return routes, buses
 
@@ -375,14 +377,13 @@ def effective_speed(bus):
     return bus["curr_kmph"]
 
 
-def eta_minutes(route_stops, bus, dest_idx):
-    if bus["stop_idx"] > dest_idx:
+def segment_minutes(route_stops, from_idx, to_idx, speed_kmph):
+    if from_idx > to_idx:
         return None
-    if bus["stop_idx"] == dest_idx:
+    if from_idx == to_idx:
         return 0.5
-    dist = abs(route_stops[dest_idx][1] - route_stops[bus["stop_idx"]][1])
-    spd = effective_speed(bus)
-    return 999.0 if spd <= 1.0 else (dist / spd) * 60.0
+    dist = abs(route_stops[to_idx][1] - route_stops[from_idx][1])
+    return 999.0 if speed_kmph <= 1.0 else (dist / speed_kmph) * 60.0
 
 
 def find_direct_routes(routes, origin, dest):
@@ -463,7 +464,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
 
 
 st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
-st.caption("Routes: 32A, 201, 206, 214, 214A, 215A, 230, 234, 260, Nagerbazar-Dankuni, KB16, KB22")
+st.caption("Pickup ETA, Available Buses, Multi-Corridor Search & Simulated Map")
 
 all_stops = sorted({name for r in st.session_state.routes.values() for name, _ in r["stops"]})
 
@@ -476,30 +477,75 @@ tab_search, tab_ping, tab_crowd, tab_fleet = st.tabs([
 
 with tab_search:
     c1, c2 = st.columns(2)
-    origin = c1.selectbox("Origin", all_stops, index=all_stops.index("Shyambazar") if "Shyambazar" in all_stops else 0)
-    dest = c2.selectbox("Destination", all_stops, index=all_stops.index("Wipro More") if "Wipro More" in all_stops else 0)
+    origin = c1.selectbox("Pickup Location (Origin)", all_stops, index=all_stops.index("Sinthee") if "Sinthee" in all_stops else 0)
+    dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Techno More") if "Techno More" in all_stops else 0)
 
     direct = find_direct_routes(st.session_state.routes, origin, dest)
     active_routes_for_map = {code for code, _, _ in direct}
 
     if direct:
-        st.subheader("Direct Bus Routes")
+        available_route_names = ", ".join(code for code, _, _ in direct)
+        approaching_buses = []
+        passed_buses = []
+
         for code, o_i, d_i in direct:
             rdata = st.session_state.routes[code]
-            seg_km = rdata["stops"][d_i][1] - rdata["stops"][o_i][1]
-            st.markdown(f"**Route {code}** ({rdata['label']}) — **{seg_km:.1f} km**")
-            route_buses = [b for b in st.session_state.buses if b["route"] == code]
-            if sum(b["pings"] for b in route_buses) == 0:
-                st.warning(f"Route {code}: 0 verified pings — using historical baseline speed.")
-            for b in route_buses:
-                eta = eta_minutes(rdata["stops"], b, d_i)
-                if eta is not None:
-                    near = rdata["stops"][min(b["stop_idx"], len(rdata["stops"]) - 1)][0]
-                    st.write(
-                        f"- **Bus {b['bus_id']}** | Near: **{near}** | "
-                        f"Speed: `{effective_speed(b):.1f} km/h` | ETA to {dest}: **`{eta:.1f} min`** | "
-                        f"Trust: `{b['trust']}%` (`{b['status']}`)"
-                    )
+            stops = rdata["stops"]
+            ride_km = stops[d_i][1] - stops[o_i][1]
+
+            for b in [bus for bus in st.session_state.buses if bus["route"] == code]:
+                spd = effective_speed(b)
+                near_stop = stops[min(b["stop_idx"], len(stops) - 1)][0]
+                pickup_eta = segment_minutes(stops, b["stop_idx"], o_i, spd)
+                ride_eta = segment_minutes(stops, o_i, d_i, spd)
+
+                if pickup_eta is not None:
+                    stops_away = o_i - b["stop_idx"]
+                    approaching_buses.append({
+                        "bus_id": b["bus_id"],
+                        "route": code,
+                        "near_stop": near_stop,
+                        "stops_away": stops_away,
+                        "pickup_eta": pickup_eta,
+                        "ride_eta": ride_eta,
+                        "ride_km": ride_km,
+                        "speed": spd,
+                        "trust": b["trust"],
+                        "status": b["status"],
+                    })
+                else:
+                    passed_buses.append((b["bus_id"], code, near_stop))
+
+        approaching_buses.sort(key=lambda item: item["pickup_eta"])
+
+        st.success(f"**Available Bus Routes ({origin} -> {dest}):** {available_route_names}")
+
+        if approaching_buses:
+            next_bus = approaching_buses[0]
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Next Bus Arriving", f"{next_bus['bus_id']} (Route {next_bus['route']})")
+            m2.metric("Away From Pickup", f"{next_bus['pickup_eta']:.1f} min", f"{next_bus['stops_away']} stops away")
+            m3.metric("Travel Time to Drop", f"{next_bus['ride_eta']:.1f} min", f"{next_bus['ride_km']:.1f} km")
+
+            st.subheader(f"Buses Approaching {origin}")
+            for item in approaching_buses:
+                away_text = (
+                    "At your pickup stop now"
+                    if item["stops_away"] == 0
+                    else f"**{item['pickup_eta']:.1f} min away** ({item['stops_away']} stops before {origin})"
+                )
+                st.write(
+                    f"- **Bus {item['bus_id']}** (Route **{item['route']}**) — Currently near **{item['near_stop']}** | "
+                    f"{away_text} | Ride to {dest}: `{item['ride_eta']:.1f} min` | "
+                    f"Speed: `{item['speed']:.1f} km/h` | Trust: `{item['trust']}%` (`{item['status']}`)"
+                )
+        else:
+            st.warning(f"No buses are currently behind {origin}. Use 'Fleet & Fallback -> Reset to Seed Data' to reposition buses.")
+
+        if passed_buses:
+            with st.expander("Buses on this route that already passed your pickup stop"):
+                for bid, rcode, nstop in passed_buses:
+                    st.write(f"- **Bus {bid}** (Route **{rcode}**) is already ahead at **{nstop}**.")
     else:
         transfers = find_transfer_routes(st.session_state.routes, origin, dest)
         if transfers:
