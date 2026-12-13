@@ -1,110 +1,372 @@
 import pandas as pd
 import streamlit as st
 
-st.set_page_config(page_title="West Bengal Smart Transit Tracker", layout="wide")
+st.set_page_config(page_title="Smart Transit Tracker", layout="wide")
 
-# Approximate (lat, lon) coordinates for key Kolkata / North 24 Parganas / South corridor stops
-STOP_COORDS = {
-    "Dunlop": (22.6538, 88.3786),
+ANCHOR_COORDS = {
+    "Dakshineswar": (22.6553, 88.3578),
+    "Dankuni": (22.6713, 88.2991),
+    "Bally Halt": (22.6542, 88.3418),
+    "Nimta": (22.6775, 88.4042),
     "Belghoria": (22.6579, 88.3847),
-    "Baranagar": (22.6416, 88.3688),
+    "Dunlop": (22.6538, 88.3786),
+    "Bonhooghly": (22.6546, 88.3712),
+    "Sinthee": (22.6345, 88.3775),
     "Sinthee More": (22.6345, 88.3775),
-    "Nagerbazar": (22.6258, 88.4046),
+    "Chiriamore": (22.6168, 88.3742),
+    "Tala Post Office": (22.6098, 88.3728),
     "Shyambazar": (22.6014, 88.3702),
+    "Khanna": (22.5926, 88.3725),
+    "Gouribari": (22.5964, 88.3686),
+    "Nagerbazar": (22.6258, 88.4046),
+    "Airport Gate 1": (22.6420, 88.4312),
+    "Bangur": (22.6067, 88.4063),
+    "Lake Town": (22.6004, 88.4018),
     "Ultadanga": (22.5914, 88.3964),
+    "Hudco More": (22.5872, 88.4095),
+    "Central Park": (22.5877, 88.4148),
     "Karunamoyee": (22.5839, 88.4234),
+    "Wipro More": (22.5754, 88.4285),
+    "Techno More": (22.5758, 88.4270),
+    "College More": (22.5736, 88.4310),
     "Sector V": (22.5697, 88.4331),
+    "New Town": (22.5806, 88.4744),
+    "Shapoorji": (22.5734, 88.5082),
+    "Chingrighata": (22.5594, 88.4112),
+    "Science City": (22.5396, 88.3968),
+    "Ruby": (22.5150, 88.4017),
+    "Sealdah": (22.5697, 88.3698),
     "Esplanade": (22.5667, 88.3522),
     "Babughat": (22.5724, 88.3426),
     "Howrah Station": (22.5839, 88.3426),
     "Kamarhati": (22.6711, 88.3746),
-    "Alipore Zoo": (22.5364, 88.3324),
+    "Gariahat": (22.5196, 88.3647),
+    "Jadavpur": (22.4989, 88.3714),
     "Golf Green": (22.4981, 88.3665),
+    "Alipore Zoo": (22.5364, 88.3324),
+    "New Alipore": (22.5096, 88.3321),
+    "Ajaynagar": (22.4908, 88.3941),
 }
 
 
 def seed_network():
-    # Stop tuples: (stop_name, distance_from_start_km)
     routes = {
-        "201": {
-            "label": "Belghoria / Dunlop - Shyambazar - Ultadanga - Karunamoyee - Sector V",
+        "32A": {
+            "label": "Dakshineswar - Dunlop - Sinthee - Shyambazar - Ultadanga - Sector V",
             "stops": [
-                ("Belghoria", 0.0),
-                ("Dunlop", 2.4),
-                ("Sinthee More", 4.6),
-                ("Shyambazar", 7.8),
-                ("Ultadanga", 11.4),
-                ("Karunamoyee", 15.5),
-                ("Sector V", 18.8),
+                ("Dakshineswar", 0.0),
+                ("Dunlop", 2.1),
+                ("Bonhooghly", 2.9),
+                ("Handicap More", 3.6),
+                ("Ananya", 4.2),
+                ("Tobin Road", 4.8),
+                ("Sinthee", 5.5),
+                ("Rabindra Bharati", 6.2),
+                ("Chiriamore", 7.1),
+                ("Pikepara", 7.7),
+                ("Tala Post Office", 8.3),
+                ("Shyambazar", 9.1),
+                ("Khanna", 10.1),
+                ("Gouribari", 10.7),
+                ("Bidhannagar", 12.2),
+                ("Ultadanga", 13.0),
+                ("Hudco More", 14.3),
+                ("Amul", 15.1),
+                ("Sushrut Eye Hospital", 15.8),
+                ("Wipro More", 16.9),
+                ("Techno More", 17.5),
+                ("College More", 18.2),
+                ("Sector V", 19.0),
             ],
         },
-        "32A": {
-            "label": "Dunlop - Belghoria - Baranagar - Ultadanga - Karunamoyee - Sector V",
+        "201": {
+            "label": "Nimta - Belghoria - Dunlop - Sinthee - Shyambazar - Ultadanga - Sector V",
             "stops": [
-                ("Dunlop", 0.0),
-                ("Belghoria", 3.1),
-                ("Baranagar", 5.8),
-                ("Ultadanga", 12.6),
-                ("Karunamoyee", 16.9),
-                ("Sector V", 20.1),
+                ("Nimta", 0.0),
+                ("Belghoria", 2.6),
+                ("Dunlop", 5.0),
+                ("Bonhooghly", 5.8),
+                ("Sinthee More", 8.2),
+                ("Chiriamore", 9.8),
+                ("Shyambazar", 11.8),
+                ("Khanna", 12.8),
+                ("Ultadanga", 15.7),
+                ("Karunamoyee", 18.8),
+                ("Wipro More", 19.8),
+                ("Techno More", 20.4),
+                ("College More", 21.1),
+                ("Sector V", 21.9),
+            ],
+        },
+        "206": {
+            "label": "Ajaynagar - Ruby - Science City - Ultadanga - Shyambazar - Dunlop",
+            "stops": [
+                ("Ajaynagar", 0.0),
+                ("Ruby", 3.2),
+                ("Science City", 6.5),
+                ("Chingrighata", 9.1),
+                ("Ultadanga", 13.4),
+                ("Khanna", 16.3),
+                ("Shyambazar", 17.3),
+                ("Chiriamore", 19.3),
+                ("Sinthee More", 20.9),
+                ("Dunlop", 24.0),
             ],
         },
         "214": {
-            "label": "Dunlop - Sinthee More - Shyambazar - Esplanade - Babughat",
+            "label": "Sajirhat - Kamarhati - Dunlop - Sinthee More - Shyambazar - Esplanade - Babughat",
             "stops": [
-                ("Dunlop", 0.0),
-                ("Sinthee More", 2.2),
-                ("Shyambazar", 5.4),
-                ("Esplanade", 11.2),
-                ("Babughat", 13.0),
+                ("Sajirhat", 0.0),
+                ("Kamarhati", 6.5),
+                ("Dunlop", 9.8),
+                ("Bonhooghly", 10.6),
+                ("Tobin Road", 12.4),
+                ("Sinthee More", 13.1),
+                ("Chiriamore", 14.7),
+                ("Shyambazar", 16.7),
+                ("Sovabazar", 18.0),
+                ("Girish Park", 19.5),
+                ("Esplanade", 22.4),
+                ("Babughat", 24.0),
+            ],
+        },
+        "214A": {
+            "label": "Sodepur - Kamarhati - Dunlop - Sinthee More - Shyambazar - Esplanade",
+            "stops": [
+                ("Sodepur", 0.0),
+                ("Kamarhati", 3.4),
+                ("Dunlop", 6.7),
+                ("Bonhooghly", 7.5),
+                ("Tobin Road", 9.3),
+                ("Sinthee More", 10.0),
+                ("Chiriamore", 11.6),
+                ("Shyambazar", 13.6),
+                ("Maniktala", 15.2),
+                ("Sealdah", 17.8),
+                ("Esplanade", 20.1),
             ],
         },
         "215A": {
-            "label": "Sector V - Karunamoyee - Ultadanga - Shyambazar - Howrah Station",
+            "label": "Sector V - College More - Wipro More - Karunamoyee - Salt Lake - Howrah Station",
             "stops": [
                 ("Sector V", 0.0),
-                ("Karunamoyee", 3.3),
-                ("Ultadanga", 7.4),
-                ("Shyambazar", 11.0),
-                ("Howrah Station", 16.8),
+                ("College More", 0.8),
+                ("Techno More", 1.5),
+                ("Wipro More", 2.1),
+                ("Karunamoyee", 3.1),
+                ("Salt Lake Tank 9", 4.6),
+                ("Salt Lake Tank 7", 6.0),
+                ("Howrah Station", 14.5),
             ],
         },
         "230": {
-            "label": "Kamarhati - Dunlop - Sinthee More - Shyambazar - Esplanade - Alipore Zoo",
+            "label": "Kamarhati - Dunlop - Sinthee More - Shyambazar - Sealdah - Rabindra Sadan - Alipore Zoo",
             "stops": [
                 ("Kamarhati", 0.0),
-                ("Dunlop", 3.5),
-                ("Sinthee More", 5.7),
-                ("Shyambazar", 8.9),
-                ("Esplanade", 14.7),
-                ("Alipore Zoo", 20.4),
+                ("Dunlop", 3.3),
+                ("Bonhooghly", 4.1),
+                ("Tobin Road", 5.9),
+                ("Sinthee More", 6.6),
+                ("Chiriamore", 8.2),
+                ("Shyambazar", 10.2),
+                ("Khanna", 11.2),
+                ("Sealdah", 14.4),
+                ("Moulali", 15.3),
+                ("Rabindra Sadan", 18.8),
+                ("Alipore Zoo", 21.5),
             ],
         },
         "234": {
-            "label": "Belghoria - Nagerbazar - Ultadanga - Karunamoyee - Golf Green",
+            "label": "Belghoria - Dunlop - Sinthee More - Shyambazar - Sealdah - Gariahat - Golf Green",
             "stops": [
                 ("Belghoria", 0.0),
-                ("Nagerbazar", 5.2),
-                ("Ultadanga", 10.1),
-                ("Karunamoyee", 14.2),
-                ("Golf Green", 24.5),
+                ("Dunlop", 2.4),
+                ("Bonhooghly", 3.2),
+                ("Tobin Road", 5.0),
+                ("Sinthee More", 5.7),
+                ("Chiriamore", 7.3),
+                ("Shyambazar", 9.3),
+                ("Khanna", 10.3),
+                ("Sealdah", 13.5),
+                ("Moulali", 14.4),
+                ("Gariahat", 20.6),
+                ("Jadavpur", 23.1),
+                ("Golf Green", 24.8),
+            ],
+        },
+        "260": {
+            "label": "Alambazar - Dunlop - Sinthee More - Shyambazar - Khanna - Sealdah - Esplanade",
+            "stops": [
+                ("Alambazar", 0.0),
+                ("Dunlop", 1.8),
+                ("Bonhooghly", 2.6),
+                ("Tobin Road", 4.4),
+                ("Sinthee More", 5.1),
+                ("Chiriamore", 6.7),
+                ("Shyambazar", 8.7),
+                ("Khanna", 9.7),
+                ("Sealdah", 12.9),
+                ("Esplanade", 15.2),
+            ],
+        },
+        "Nagerbazar-Dankuni": {
+            "label": "Nagerbazar - Airport Gate 1 - Belghoria - Dunlop - Dakshineswar - Bally Halt - Dankuni",
+            "stops": [
+                ("Nagerbazar", 0.0),
+                ("Airport Gate 1", 3.6),
+                ("Belghoria", 8.2),
+                ("Dunlop", 10.4),
+                ("Dakshineswar", 12.5),
+                ("Bally Halt", 14.2),
+                ("Dankuni", 19.6),
+            ],
+        },
+        "KB16": {
+            "label": "Shapoorji - New Town - Sector V - College More - Wipro More - Ultadanga - Shyambazar - Lake Town",
+            "stops": [
+                ("Shapoorji", 0.0),
+                ("New Town", 4.5),
+                ("Sector V", 8.8),
+                ("College More", 9.6),
+                ("Wipro More", 10.9),
+                ("Karunamoyee", 11.9),
+                ("Central Park", 13.1),
+                ("Hudco More", 15.0),
+                ("Ultadanga", 16.3),
+                ("Khanna", 19.2),
+                ("Shyambazar", 20.2),
+                ("Belgachia", 21.8),
+                ("Lake Town", 24.4),
+            ],
+        },
+        "KB22": {
+            "label": "Shapoorji - New Town - Sector V - College More - Wipro More - Ultadanga - Khanna - New Alipore",
+            "stops": [
+                ("Shapoorji", 0.0),
+                ("New Town", 4.2),
+                ("Sector V", 8.5),
+                ("College More", 9.3),
+                ("Techno More", 10.0),
+                ("Wipro More", 10.6),
+                ("Karunamoyee", 11.6),
+                ("Ultadanga", 14.7),
+                ("Khanna", 17.6),
+                ("Sealdah", 20.8),
+                ("New Alipore", 28.4),
             ],
         },
     }
 
     buses = [
-        {"bus_id": "201-A", "route": "201", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 14.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
-        {"bus_id": "32A-B", "route": "32A", "stop_idx": 2, "base_kmph": 20.0, "curr_kmph": 21.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
-        {"bus_id": "214-C", "route": "214", "stop_idx": 1, "base_kmph": 17.5, "curr_kmph": 10.5, "pings": 1, "rejected": 0, "trust": 58, "status": "UNVERIFIED_PING"},
-        {"bus_id": "215A-D", "route": "215A", "stop_idx": 2, "base_kmph": 19.0, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
-        {"bus_id": "230-E", "route": "230", "stop_idx": 1, "base_kmph": 18.5, "curr_kmph": 18.5, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK"},
-        {"bus_id": "234-F", "route": "234", "stop_idx": 1, "base_kmph": 21.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE"},
+        {"bus_id": "32A-1", "route": "32A", "stop_idx": 6, "base_kmph": 17.5, "curr_kmph": 13.0, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
+        {"bus_id": "32A-2", "route": "32A", "stop_idx": 16, "base_kmph": 18.0, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE"},
+        {"bus_id": "201-1", "route": "201", "stop_idx": 4, "base_kmph": 18.0, "curr_kmph": 11.0, "pings": 1, "rejected": 0, "trust": 56, "status": "UNVERIFIED_PING"},
+        {"bus_id": "206-1", "route": "206", "stop_idx": 3, "base_kmph": 18.5, "curr_kmph": 19.0, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE"},
+        {"bus_id": "214-1", "route": "214", "stop_idx": 4, "base_kmph": 17.0, "curr_kmph": 17.0, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK"},
+        {"bus_id": "214A-1", "route": "214A", "stop_idx": 3, "base_kmph": 17.5, "curr_kmph": 16.5, "pings": 2, "rejected": 0, "trust": 80, "status": "VERIFIED_LIVE"},
+        {"bus_id": "215A-1", "route": "215A", "stop_idx": 3, "base_kmph": 19.0, "curr_kmph": 20.0, "pings": 2, "rejected": 0, "trust": 85, "status": "VERIFIED_LIVE"},
+        {"bus_id": "230-1", "route": "230", "stop_idx": 3, "base_kmph": 18.0, "curr_kmph": 18.0, "pings": 2, "rejected": 0, "trust": 81, "status": "VERIFIED_LIVE"},
+        {"bus_id": "234-1", "route": "234", "stop_idx": 3, "base_kmph": 18.5, "curr_kmph": 19.5, "pings": 2, "rejected": 0, "trust": 83, "status": "VERIFIED_LIVE"},
+        {"bus_id": "260-1", "route": "260", "stop_idx": 2, "base_kmph": 17.5, "curr_kmph": 17.0, "pings": 1, "rejected": 0, "trust": 60, "status": "UNVERIFIED_PING"},
+        {"bus_id": "ND-1", "route": "Nagerbazar-Dankuni", "stop_idx": 1, "base_kmph": 22.0, "curr_kmph": 23.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE"},
+        {"bus_id": "KB16-1", "route": "KB16", "stop_idx": 4, "base_kmph": 19.5, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 84, "status": "VERIFIED_LIVE"},
+        {"bus_id": "KB22-1", "route": "KB22", "stop_idx": 3, "base_kmph": 19.0, "curr_kmph": 20.5, "pings": 2, "rejected": 0, "trust": 87, "status": "VERIFIED_LIVE"},
     ]
     return routes, buses
 
 
+def build_stop_coordinates(routes):
+    coords = dict(ANCHOR_COORDS)
+    for rdata in routes.values():
+        stops = rdata["stops"]
+        known = [(i, name, coords[name]) for i, (name, _) in enumerate(stops) if name in coords]
+        if len(known) < 2:
+            for name, _ in stops:
+                coords.setdefault(name, (22.5839, 88.4234))
+            continue
+
+        for idx_k in range(len(known) - 1):
+            i0, _, (lat0, lon0) = known[idx_k]
+            i1, _, (lat1, lon1) = known[idx_k + 1]
+            span = max(1, i1 - i0)
+            for step in range(i0 + 1, i1):
+                name = stops[step][0]
+                if name not in coords:
+                    frac = (step - i0) / span
+                    coords[name] = (lat0 + frac * (lat1 - lat0), lon0 + frac * (lon1 - lon0))
+
+        first_i, _, (f_lat, f_lon) = known[0]
+        for step in range(0, first_i):
+            name = stops[step][0]
+            coords.setdefault(name, (f_lat + 0.002 * (first_i - step), f_lon - 0.001 * (first_i - step)))
+
+        last_i, _, (l_lat, l_lon) = known[-1]
+        for step in range(last_i + 1, len(stops)):
+            name = stops[step][0]
+            coords.setdefault(name, (l_lat - 0.003 * (step - last_i), l_lon + 0.003 * (step - last_i)))
+
+    return coords
+
+
+def routes_to_csv(routes):
+    rows = []
+    for code, rdata in routes.items():
+        for idx, (stop_name, dist_km) in enumerate(rdata["stops"]):
+            rows.append({
+                "route_code": code,
+                "corridor_label": rdata["label"],
+                "stop_order": idx,
+                "stop_name": stop_name,
+                "distance_km": dist_km,
+            })
+    return pd.DataFrame(rows).to_csv(index=False).encode("utf-8")
+
+
+def import_routes_from_csv(df):
+    required = {"route_code", "stop_name", "distance_km"}
+    if not required.issubset(set(df.columns)):
+        return False, "CSV must include columns: route_code, stop_name, distance_km"
+
+    imported = {}
+    for _, row in df.iterrows():
+        code = str(row["route_code"]).strip()
+        stop_name = str(row["stop_name"]).strip()
+        if not code or not stop_name:
+            continue
+        dist_km = float(row["distance_km"])
+        label = str(row["corridor_label"]).strip() if "corridor_label" in df.columns and pd.notna(row["corridor_label"]) else f"Route {code}"
+        if code not in imported:
+            imported[code] = {"label": label, "stops": []}
+        imported[code]["stops"].append((stop_name, dist_km))
+
+    if not imported:
+        return False, "No valid rows found in CSV."
+
+    for code in imported:
+        imported[code]["stops"].sort(key=lambda item: item[1])
+
+    st.session_state.routes = imported
+    st.session_state.buses = [
+        {
+            "bus_id": f"{code}-1",
+            "route": code,
+            "stop_idx": 0,
+            "base_kmph": 18.0,
+            "curr_kmph": 18.0,
+            "pings": 0,
+            "rejected": 0,
+            "trust": 52,
+            "status": "HISTORICAL_FALLBACK",
+        }
+        for code in imported
+    ]
+    return True, f"Loaded {len(imported)} routes from CSV."
+
+
 if "routes" not in st.session_state or "buses" not in st.session_state:
     st.session_state.routes, st.session_state.buses = seed_network()
+
+stop_coords = build_stop_coordinates(st.session_state.routes)
 
 
 def effective_speed(bus):
@@ -157,14 +419,15 @@ def find_transfer_routes(routes, origin, dest):
     return transfers
 
 
-def bus_map_df(routes, buses, route_filter=None):
+def bus_map_df(routes, buses, coords, route_filter=None):
     rows = []
     for b in buses:
         if route_filter and b["route"] not in route_filter:
             continue
         stops = routes[b["route"]]["stops"]
-        stop_name = stops[b["stop_idx"]][0]
-        lat, lon = STOP_COORDS.get(stop_name, (22.5726, 88.3639))
+        safe_idx = min(b["stop_idx"], len(stops) - 1)
+        stop_name = stops[safe_idx][0]
+        lat, lon = coords.get(stop_name, (22.5839, 88.4234))
         rows.append({
             "bus_id": b["bus_id"],
             "route": b["route"],
@@ -199,17 +462,22 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
     return True, f"Accepted ping -> {bus['status']} (Trust: {bus['trust']}%)"
 
 
-st.title("Smart Transit Tracker — West Bengal Corridor Simulator")
-st.caption("Routes: 201, 32A, 214, 215A, 230, 234 | Any Stop Search, Anti-Spoofing & Simulated Bus Map")
+st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
+st.caption("Routes: 32A, 201, 206, 214, 214A, 215A, 230, 234, 260, Nagerbazar-Dankuni, KB16, KB22")
 
-all_stops = sorted(STOP_COORDS.keys())
+all_stops = sorted({name for r in st.session_state.routes.values() for name, _ in r["stops"]})
 
-tab_search, tab_ping, tab_fleet = st.tabs(["Route Search & Live Map", "Submit Ping", "Fleet & Zero-Rider Mode"])
+tab_search, tab_ping, tab_crowd, tab_fleet = st.tabs([
+    "Route Search & Map",
+    "Submit Ping",
+    "Crowd-Add / CSV",
+    "Fleet & Fallback",
+])
 
 with tab_search:
     c1, c2 = st.columns(2)
-    origin = c1.selectbox("From (Origin)", all_stops, index=all_stops.index("Dunlop"))
-    dest = c2.selectbox("To (Destination)", all_stops, index=all_stops.index("Esplanade"))
+    origin = c1.selectbox("Origin", all_stops, index=all_stops.index("Shyambazar") if "Shyambazar" in all_stops else 0)
+    dest = c2.selectbox("Destination", all_stops, index=all_stops.index("Wipro More") if "Wipro More" in all_stops else 0)
 
     direct = find_direct_routes(st.session_state.routes, origin, dest)
     active_routes_for_map = {code for code, _, _ in direct}
@@ -226,7 +494,7 @@ with tab_search:
             for b in route_buses:
                 eta = eta_minutes(rdata["stops"], b, d_i)
                 if eta is not None:
-                    near = rdata["stops"][b["stop_idx"]][0]
+                    near = rdata["stops"][min(b["stop_idx"], len(rdata["stops"]) - 1)][0]
                     st.write(
                         f"- **Bus {b['bus_id']}** | Near: **{near}** | "
                         f"Speed: `{effective_speed(b):.1f} km/h` | ETA to {dest}: **`{eta:.1f} min`** | "
@@ -243,12 +511,13 @@ with tab_search:
                     f"then switch to **Route {r2}** (**{hub}** -> {dest}, `{km2:.1f} km`)."
                 )
         else:
-            st.info(f"No direct or 1-transfer path found for {origin} -> {dest} in the current dataset.")
+            st.info(f"No direct or 1-transfer path found for {origin} -> {dest}. Use 'Crowd-Add / CSV' to add it live.")
 
-    st.subheader("Bus Positions Map (Simulated Corridor Coordinates)")
+    st.subheader("Bus Positions Map (Simulated Coordinates)")
     map_df = bus_map_df(
         st.session_state.routes,
         st.session_state.buses,
+        stop_coords,
         route_filter=active_routes_for_map if active_routes_for_map else None,
     )
     if not map_df.empty:
@@ -273,25 +542,28 @@ with tab_ping:
         ok, msg = apply_ping(bus, len(r_stops), stop_idx, spd_val, off_corr)
         (st.success if ok else st.error)(msg)
 
-with tab_fleet:
-    col_a, col_b, col_c = st.columns(3)
-    if col_a.button("Advance Buses 1 Stop"):
-        for b in st.session_state.buses:
-            max_idx = len(st.session_state.routes[b["route"]]["stops"]) - 1
-            if b["stop_idx"] < max_idx:
-                b["stop_idx"] += 1
-        st.success("Advanced eligible buses by 1 stop.")
+with tab_crowd:
+    st.subheader("Add New Stop or New Route Live")
+    existing_codes = list(st.session_state.routes.keys())
+    route_choice = st.selectbox("Select Route or Create New", existing_codes + ["+ New Route"])
 
-    if col_b.button("Simulate 0 Active Riders"):
-        for b in st.session_state.buses:
-            b["pings"] = 0
-            b["curr_kmph"] = b["base_kmph"]
-            b["trust"] = 52
-            b["status"] = "HISTORICAL_FALLBACK"
-        st.warning("Zero-rider fallback mode enabled.")
+    if route_choice == "+ New Route":
+        new_code = st.text_input("New Route Number / Code (e.g., 219, 235, S12)").strip()
+        new_label = st.text_input("Corridor Description").strip()
+    else:
+        new_code = route_choice
+        new_label = st.session_state.routes[route_choice]["label"]
 
-    if col_c.button("Reset Network"):
-        st.session_state.routes, st.session_state.buses = seed_network()
-        st.success("Reset to initial routes and buses.")
+    new_stop = st.text_input("Stop Name").strip()
+    new_dist = st.number_input("Distance from Route Start (km)", min_value=0.0, max_value=120.0, value=5.0, step=0.5)
 
-    st.dataframe(st.session_state.buses, use_container_width=True)
+    if st.button("Save Stop / Route"):
+        if new_code and new_stop:
+            if new_code not in st.session_state.routes:
+                st.session_state.routes[new_code] = {
+                    "label": new_label if new_label else f"Route {new_code}",
+                    "stops": [],
+                }
+                st.session_state.buses.append({
+                    "bus_id": f"{new_code}-1",
+                    "route
