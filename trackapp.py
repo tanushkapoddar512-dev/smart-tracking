@@ -511,7 +511,7 @@ with tab_search:
     c1, c2 = st.columns(2)
     origin = c1.selectbox("Pickup Location (Origin)", all_stops, index=all_stops.index("Dunlop") if "Dunlop" in all_stops else 0)
     dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Sector V") if "Sector V" in all_stops else 0)
-    auto_tick = st.checkbox("Auto-refresh live clock every 10 seconds", value=False)
+    auto_tick = st.checkbox("Auto-refresh live clock every 20 seconds", value=False)
 
     matches = find_bidirectional_routes(st.session_state.routes, origin, dest)
     active_routes_for_map = {code for code, _, _, _ in matches}
@@ -646,7 +646,7 @@ with tab_search:
         st.dataframe(map_df[["bus_id", "route", "near_stop", "lat", "lon"]], use_container_width=True)
 
     if auto_tick:
-        time.sleep(10)
+        time.sleep(20)
         st.rerun()
 
 with tab_ping:
