@@ -259,7 +259,7 @@ def seed_network():
     }
 
     buses = [
-        {"bus_id": "32A-1", "route": "32A", "stop_idx": 0, "base_kmph": 17.5, "curr_kmph": 15.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE", "last_ts": now},
+        {"bus_id": "32A-1", "route": "32A", "stop_idx": 4, "base_kmph": 17.5, "curr_kmph": 16.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "32A-2", "route": "32A", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "201-1", "route": "201", "stop_idx": 0, "base_kmph": 18.0, "curr_kmph": 14.5, "pings": 2, "rejected": 0, "trust": 82, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "201-2", "route": "201", "stop_idx": 1, "base_kmph": 18.5, "curr_kmph": 18.5, "pings": 0, "rejected": 0, "trust": 52, "status": "HISTORICAL_FALLBACK", "last_ts": now},
@@ -309,6 +309,27 @@ def build_stop_coordinates(routes):
             coords.setdefault(name, (l_lat - 0.003 * (step - last_i), l_lon + 0.003 * (step - last_i)))
 
     return coords
+
+
+def interpolated_lat_lon(stops, km_pos, coords):
+    if not stops:
+        return 22.5839, 88.4234
+    if km_pos <= stops[0][1]:
+        return coords.get(stops[0][0], (22.5839, 88.4234))
+    if km_pos >= stops[-1][1]:
+        return coords.get(stops[-1][0], (22.5839, 88.4234))
+
+    for i in range(len(stops) - 1):
+        name0, km0 = stops[i]
+        name1, km1 = stops[i + 1]
+        if km0 <= km_pos <= km1:
+            span = max(1e-6, km1 - km0)
+            frac = (km_pos - km0) / span
+            lat0, lon0 = coords.get(name0, (22.5839, 88.4234))
+            lat1, lon1 = coords.get(name1, (22.5839, 88.4234))
+            return lat0 + frac * (lat1 - lat0), lon0 + frac * (lon1 - lon0)
+
+    return coords.get(stops[-1][0], (22.5839, 88.4234))
 
 
 def routes_to_csv(routes):
@@ -389,13 +410,13 @@ def human_status(status_code):
     return mapping.get(status_code, status_code)
 
 
-def current_km_along_route(route_stops, bus, now_ts=None):
+def current_km_along_route(route_stops, bus, now_ts=None, sim_speed=1.0):
     if now_ts is None:
         now_ts = time.time()
     max_km = route_stops[-1][1]
     safe_idx = min(max(0, bus["stop_idx"]), len(route_stops) - 1)
     base_km = route_stops[safe_idx][1]
-    elapsed_hours = max(0.0, (now_ts - bus.get("last_ts", now_ts)) / 3600.0)
+    elapsed_hours = max(0.0, (now_ts - bus.get("last_ts", now_ts)) / 3600.0) * sim_speed
     spd = max(1.0, effective_speed(bus))
     return min(max_km, base_km + elapsed_hours * spd)
 
@@ -412,7 +433,6 @@ def nearest_stop_index(route_stops, km_pos):
 
 
 def find_bidirectional_routes(routes, origin, dest):
-    """Return matches for both forward (origin -> dest) and return (dest -> origin) directions."""
     if origin == dest:
         return []
     matches = []
@@ -450,7 +470,7 @@ def find_transfer_routes(routes, origin, dest):
     return transfers
 
 
-def bus_map_df(routes, buses, coords, route_filter=None, now_ts=None):
+def bus_map_df(routes, buses, coords, route_filter=None, now_ts=None, sim_speed=1.0):
     if now_ts is None:
         now_ts = time.time()
     rows = []
@@ -458,16 +478,17 @@ def bus_map_df(routes, buses, coords, route_filter=None, now_ts=None):
         if route_filter and b["route"] not in route_filter:
             continue
         stops = routes[b["route"]]["stops"]
-        pos_km = current_km_along_route(stops, b, now_ts)
+        pos_km = current_km_along_route(stops, b, now_ts, sim_speed=sim_speed)
         near_i = nearest_stop_index(stops, pos_km)
         stop_name = stops[near_i][0]
-        lat, lon = coords.get(stop_name, (22.5839, 88.4234))
+        lat, lon = interpolated_lat_lon(stops, pos_km, coords)
         rows.append({
             "bus_id": b["bus_id"],
             "route": b["route"],
             "near_stop": stop_name,
-            "lat": lat,
-            "lon": lon,
+            "pos_km": round(pos_km, 2),
+            "lat": round(lat, 5),
+            "lon": round(lon, 5),
         })
     return pd.DataFrame(rows)
 
@@ -495,7 +516,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
 
 
 st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
-st.caption("Bidirectional Corridor Search, Missed-Bus Follow-Up & Live Distance/Time ETA")
+st.caption("Continuous Map Position, Bidirectional Search & Missed-Bus Follow-Up")
 
 all_stops = sorted({name for r in st.session_state.routes.values() for name, _ in r["stops"]})
 
@@ -508,9 +529,10 @@ tab_search, tab_ping, tab_crowd, tab_fleet = st.tabs([
 
 with tab_search:
     now_ts = time.time()
-    c1, c2 = st.columns(2)
-    origin = c1.selectbox("Pickup Location (Origin)", all_stops, index=all_stops.index("Dunlop") if "Dunlop" in all_stops else 0)
+    c1, c2, c3 = st.columns([2, 2, 1])
+    origin = c1.selectbox("Pickup Location (Origin)", all_stops, index=all_stops.index("Ananya") if "Ananya" in all_stops else 0)
     dest = c2.selectbox("Drop Location (Destination)", all_stops, index=all_stops.index("Sector V") if "Sector V" in all_stops else 0)
+    sim_speed = float(c3.selectbox("Demo Speed", [1, 10, 30], index=2, format_func=lambda x: f"{x}x"))
     auto_tick = st.checkbox("Auto-refresh live clock every 20 seconds", value=False)
 
     matches = find_bidirectional_routes(st.session_state.routes, origin, dest)
@@ -538,7 +560,7 @@ with tab_search:
 
             for b in [bus for bus in st.session_state.buses if bus["route"] == code]:
                 spd = effective_speed(b)
-                pos_km = current_km_along_route(stops, b, now_ts)
+                pos_km = current_km_along_route(stops, b, now_ts, sim_speed=sim_speed)
                 near_stop = stops[nearest_stop_index(stops, pos_km)][0]
                 ride_eta = 999.0 if spd <= 1.0 else (ride_km / spd) * 60.0
 
@@ -558,6 +580,7 @@ with tab_search:
                         "route": code,
                         "direction": direction,
                         "near_stop": near_stop,
+                        "pos_km": pos_km,
                         "dist_km": dist_to_pickup,
                         "eta_min": eta_to_pickup,
                         "ride_eta": ride_eta,
@@ -585,7 +608,7 @@ with tab_search:
             first_bus = all_approaching[0]
             m1, m2, m3 = st.columns(3)
             m1.metric("Earliest Bus to Pickup", f"{first_bus['bus_id']} (Route {first_bus['route']})")
-            m2.metric("Distance & Time Away", f"{first_bus['eta_min']:.1f} min", f"{first_bus['dist_km']:.1f} km from {origin}")
+            m2.metric("Distance & Time Away", f"{first_bus['eta_min']:.1f} min", f"{first_bus['dist_km']:.2f} km from {origin}")
             m3.metric("Drop Ride Time", f"{first_bus['ride_eta']:.1f} min", f"{first_bus['ride_km']:.1f} km to {dest}")
 
         st.subheader(f"Availability by Route ({origin} -> {dest})")
@@ -600,8 +623,8 @@ with tab_search:
                 for idx_b, item in enumerate(app_list):
                     tag = "Next Bus" if idx_b == 0 else "Following Bus (if you miss the earlier one)"
                     st.write(
-                        f"- **{tag}: Bus {item['bus_id']}** (Route **{code}**, {direction}) | Near **{item['near_stop']}** | "
-                        f"**`{item['dist_km']:.1f} km`** & **`{item['eta_min']:.1f} min`** away from {origin} | "
+                        f"- **{tag}: Bus {item['bus_id']}** (Route **{code}**, {direction}) | Near **{item['near_stop']}** (`{item['pos_km']:.2f} km`) | "
+                        f"**`{item['dist_km']:.2f} km`** & **`{item['eta_min']:.1f} min`** away from {origin} | "
                         f"Trip to {dest}: `{item['ride_eta']:.1f} min` (`{item['ride_km']:.1f} km`)"
                     )
             else:
@@ -611,14 +634,14 @@ with tab_search:
                 for p in passed_list:
                     st.caption(
                         f"Already passed {origin} on {p['direction']} run: Bus {p['bus_id']} is near {p['near_stop']} "
-                        f"(`{p['past_km']:.1f} km` past {origin})."
+                        f"(`{p['past_km']:.2f} km` past {origin})."
                     )
 
         if len(all_approaching) >= 2:
             st.info(
                 f"**If you miss {all_approaching[0]['bus_id']}:** Next available bus is "
                 f"**{all_approaching[1]['bus_id']}** (Route **{all_approaching[1]['route']}**, {all_approaching[1]['direction']}), "
-                f"**`{all_approaching[1]['dist_km']:.1f} km`** and **`{all_approaching[1]['eta_min']:.1f} min`** away from {origin}."
+                f"**`{all_approaching[1]['dist_km']:.2f} km`** and **`{all_approaching[1]['eta_min']:.1f} min`** away from {origin}."
             )
     else:
         transfers = find_transfer_routes(st.session_state.routes, origin, dest)
@@ -633,17 +656,18 @@ with tab_search:
         else:
             st.info(f"No direct or 1-transfer path found for {origin} -> {dest}. Use 'Crowd-Add / CSV' to add it live.")
 
-    st.subheader("Bus Positions Map (Simulated Coordinates)")
+    st.subheader("Bus Positions Map (Interpolated Live Coordinates)")
     map_df = bus_map_df(
         st.session_state.routes,
         st.session_state.buses,
         stop_coords,
         route_filter=active_routes_for_map if active_routes_for_map else None,
         now_ts=now_ts,
+        sim_speed=sim_speed,
     )
     if not map_df.empty:
         st.map(map_df, latitude="lat", longitude="lon", size=120)
-        st.dataframe(map_df[["bus_id", "route", "near_stop", "lat", "lon"]], use_container_width=True)
+        st.dataframe(map_df[["bus_id", "route", "near_stop", "pos_km", "lat", "lon"]], use_container_width=True)
 
     if auto_tick:
         time.sleep(20)
