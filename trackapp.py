@@ -258,7 +258,6 @@ def seed_network():
         },
     }
 
-    # Staggered buses on 32A and 201 so multiple approaching/following buses are visible
     buses = [
         {"bus_id": "32A-1", "route": "32A", "stop_idx": 0, "base_kmph": 17.5, "curr_kmph": 15.0, "pings": 2, "rejected": 0, "trust": 86, "status": "VERIFIED_LIVE", "last_ts": now},
         {"bus_id": "32A-2", "route": "32A", "stop_idx": 1, "base_kmph": 18.0, "curr_kmph": 18.5, "pings": 2, "rejected": 0, "trust": 88, "status": "VERIFIED_LIVE", "last_ts": now},
@@ -380,6 +379,15 @@ def effective_speed(bus):
     return bus["curr_kmph"]
 
 
+def human_status(status_code):
+    mapping = {
+        "VERIFIED_LIVE": "Live & Confirmed",
+        "UNVERIFIED_PING": "1 Report (Checking)",
+        "HISTORICAL_FALLBACK": "No Live Riders (Using Past Average)",
+    }
+    return mapping.get(status_code, status_code)
+
+
 def current_km_along_route(route_stops, bus, now_ts=None):
     if now_ts is None:
         now_ts = time.time()
@@ -480,7 +488,7 @@ def apply_ping(bus, stop_count, stop_idx, speed_kmph, off_corridor):
     bus["pings"] += 1
     bus["trust"] = min(99, bus["trust"] + 10)
     bus["status"] = "VERIFIED_LIVE" if bus["pings"] >= 2 else "UNVERIFIED_PING"
-    return True, f"Accepted ping -> {bus['status']} (Trust: {bus['trust']}%)"
+    return True, f"Accepted ping -> {human_status(bus['status'])} (Trust: {bus['trust']}%)"
 
 
 st.title("Smart Transit Tracker — Kolkata Corridor Simulator")
@@ -492,7 +500,7 @@ tab_search, tab_ping, tab_crowd, tab_fleet = st.tabs([
     "Route Search & Map",
     "Submit Ping",
     "Crowd-Add / CSV",
-    "Fleet & Fallback",
+    "Live Fleet & Demo Controls",
 ])
 
 with tab_search:
@@ -542,7 +550,7 @@ with tab_search:
                         "ride_km": ride_km,
                         "speed": spd,
                         "trust": b["trust"],
-                        "status": b["status"],
+                        "status": human_status(b["status"]),
                     }
                     all_approaching.append(entry)
                     by_route_approaching[code].append(entry)
@@ -700,26 +708,56 @@ with tab_crowd:
             st.rerun()
 
 with tab_fleet:
+    st.subheader("Demo Controls")
+    st.caption("Use these buttons to test how the tracker behaves during traffic movement, zero live riders, or a fresh start.")
+
     col_a, col_b, col_c = st.columns(3)
-    if col_a.button("Advance Buses 1 Stop"):
+    if col_a.button("Move All Buses Forward 1 Stop"):
         now_adv = time.time()
         for b in st.session_state.buses:
             max_idx = len(st.session_state.routes[b["route"]]["stops"]) - 1
             if b["stop_idx"] < max_idx:
                 b["stop_idx"] += 1
                 b["last_ts"] = now_adv
-        st.success("Advanced eligible buses by 1 stop.")
+        st.success("Moved eligible buses forward by 1 stop.")
 
-    if col_b.button("Simulate 0 Active Riders"):
+    if col_b.button("Test No-Rider Mode (Use Past Averages)"):
         for b in st.session_state.buses:
             b["pings"] = 0
             b["curr_kmph"] = b["base_kmph"]
             b["trust"] = 52
             b["status"] = "HISTORICAL_FALLBACK"
-        st.warning("Zero-rider fallback mode enabled.")
+        st.warning("Switched all buses to past-average fallback mode.")
 
-    if col_c.button("Reset to Seed Data"):
+    if col_c.button("Restart Demo From Start"):
         st.session_state.routes, st.session_state.buses = seed_network()
-        st.success("Reset routes and buses.")
+        st.success("Reset all buses and routes to starting positions.")
 
-    st.dataframe(st.session_state.buses, use_container_width=True)
+    st.divider()
+    st.subheader("Current Bus Status (Easy View)")
+    now_fleet = time.time()
+    friendly_rows = []
+    for b in st.session_state.buses:
+        stops = st.session_state.routes[b["route"]]["stops"]
+        pos_km = current_km_along_route(stops, b, now_fleet)
+        near_stop = stops[nearest_stop_index(stops, pos_km)][0]
+        friendly_rows.append({
+            "Bus": b["bus_id"],
+            "Route": b["route"],
+            "Current Stop": near_stop,
+            "Speed (km/h)": round(effective_speed(b), 1),
+            "Valid Reports": b["pings"],
+            "Blocked Reports": b["rejected"],
+            "Reliability (%)": b["trust"],
+            "Tracking Mode": human_status(b["status"]),
+        })
+
+    st.dataframe(pd.DataFrame(friendly_rows), use_container_width=True)
+
+    with st.expander("How to read this table"):
+        st.write(
+            "- **Current Stop:** The stop closest to where the bus is right now.\n"
+            "- **Valid Reports vs. Blocked Reports:** Accepted rider/driver pings vs. fake/off-route/backward pings blocked by validation.\n"
+            "- **Reliability (%):** Confidence score based on consistent valid reports.\n"
+            "- **Tracking Mode:** **Live & Confirmed** (2+ valid reports), **1 Report (Checking)**, or **No Live Riders (Using Past Average)**."
+        )
